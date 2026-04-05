@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aetheria | 100,000+ Stories</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,600;0,800;1,600&display=swap" rel="stylesheet">
+    
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+           DESIGN SYSTEM & VARIABLES
+        ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+        :root {
+            /* Colors: Dark Editorial-Tech */
+            --bg: #070709;
+            --surface-1: #121216;
+            --surface-2: #1a1a22;
+            --surface-3: #24242e;
+            
+            --accent-primary: #2563eb; /* Rich Blue */
+            --accent-hover: #1d4ed8;
+            --accent-glow: rgba(37, 99, 235, 0.4);
+            --accent-secondary: #0d9488; /* Teal */
+            
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --text-faint: #475569;
+            
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            
+            /* Typography */
+            --font-display: 'Playfair Display', serif;
+            --font-body: 'Inter', sans-serif;
+            
+            /* Spacing */
+            --space-1: 0.25rem; --space-2: 0.5rem; --space-4: 1rem;
+            --space-6: 1.5rem; --space-8: 2rem; --space-12: 3rem;
+            --space-16: 4rem; --space-24: 6rem; --space-32: 8rem;
+            
+            /* Transitions */
+            --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+            --transition-fast: 0.2s var(--ease-out);
+            --transition-slow: 0.6s var(--ease-out);
+        }
+
+        /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+           RESET & GLOBAL
+        ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            background-color: transparent; /* Changed for live background */
+            color: var(--text-main);
+            font-family: var(--font-body);
+            line-height: 1.6;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        h1, h2, h3, h4, h5, h6 { font-family: var(--font-display); line-height: 1.2; font-weight: 600; }
+        a { color: inherit; text-decoration: none; cursor: pointer; }
+        button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+        ul { list-style: none; }
+        img { max-width: 100%; display: block; object-fit: cover; }
+
+        /* Container */
+        .container { width: 100%; max-width: 1440px; margin: 0 auto; padding: 0 var(--space-6); position: relative; z-index: 10; }
+        .container-sm { max-width: 800px; margin: 0 auto; padding: 0 var(--space-6); position: relative; z-index: 10; }
+
+        /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+           LIVE AMBIENT BACKGROUND
+        ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+        .ambient-bg {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            z-index: -999;
+            overflow: hidden;
+            pointer-events: none;
+            background-color: var(--bg);
+        }
+        
+        /* Slow moving CSS glowing orbs */
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: 0.15;
+            animation: float 25s infinite ease-in-out alternate;
+        }
+        .orb-1 {
+            width: 45vw; height: 45vw;
+            background: var(--accent-primary);
+            top: -10%; left: -10%;
+            animation-duration: 30s;
+        }
+        .orb-2 {
+            width: 35vw; height: 35vw;
+            background: var(--accent-secondary);
+            bottom: -10%; right: -5%;
+            animation-duration: 25s;
+            animation-delay: -10s;
+        }
+        .orb-3 {
+            width: 40vw; height: 40vw;
+            background: #4f46e5; /* Deep purple/indigo for blending */
+            top: 30%; left: 40%;
+            animation-duration: 35s;
+            animation-delay: -5s;
+        }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(5%, -5%) scale(1.1); }
+            66% { transform: translate(-3%, 4%) scale(0.9); }
+            100% { transform: translate(6%, 6%) scale(1.05); }
+        }
+
+        /* Canvas Stardust Layer */
+        #live-canvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            z-index: -998;
+            pointer-events: none;
+            opacity: 0.6;
+        }
+
+        /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+           CUSTOM CURSOR (Reduced Size)
+        ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+        @media (pointer: fine) {
+            body { cursor: none; }
+            .custom-cursor {
+                position: fixed; top: 0; left: 0;
+                width: 12px; height: 12px; /* REDUCED */
+                background-color: var(--accent-glow);
+                border: 1px solid rgba(37, 99, 235, 0.9);
+                border-radius: 50%;
+                pointer-events: none; z-index: 9999;
+                transform: translate(-50%, -50%);
+                backdrop-filter: blur(2px);
+                transition: width 0.3s var(--ease-out), height 0.3s var(--ease-out), background-color 0.3s var(--ease-out);
+            }
+            .custom-cursor.hover {
+                width: 40px; height: 40px; /* REDUCED HOVER SIZE */
+                background-color: rgba(37, 99, 235, 0.15);
+                border-color: var(--accent-primary);
+            }
+        }
+        @media (pointer: coarse) { .custom-cursor { display: none; } }
+
+        /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+           SPA ROUTING STYLES
+        ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+        .view { display: none; opacity: 0; animation: fadeIn 0.5s forwards; }
+        .view.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+           1. STICKY HEADER
+        ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+        header {
+            position: fixed; top: 0; width: 100%; z-index: 1000;
+            background: rgba(7, 7, 9, 0.6);
+            backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border-subtle);
+            padding: var(--space-4) 0;
+            transition: transform var(--transition-fast), background var(--transition-fast);
+        }
+        .nav-inner { display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-family: var(--font-display); font-size: 1.5rem; font-weight: 800; letter-spacing: 1px; color: var(--text-main); display: flex; align-items: center; gap: 0.5rem; }
+        .logo svg { color: var(--accent-primary); }
+        .nav-links { display: flex; gap: var(--space-8); }
+        .nav-links a { font-size: 0.875rem; font-weight: 500; color: var(--text-muted); transition: color var(--transition-fast); }
+        .nav-links a:hover { color: var(--text-main); text-shadow: 0 0 8px rgba(255,255,255,0.3); }
+        .nav-actions { display: flex; gap: var(--space-4); align-items: center; }
+        
+        .btn-primary {
+            background: var(--accent-primary); color: #fff;
+            padding: 0.75rem 1.5rem; border-radius: 4px; font-weight: 500; font-size: 0.875rem;
+            transition: all var(--transition-fast); box-shadow: 0 4px 14px var(--accent-glow);
+        }
+        .btn-primary:hover { background: var(--accent-hover); transform: translateY(-2px); box-shadow: 0 6px 20px rgba(37, 99, 235, 0.6); }
+        .btn-ghost { padding: 0.75rem; color: var(--text-main); border-radius: 4px; transition: background var(--transition-fast); }
+        .btn-ghost:hover { background: var(--surface-2); }
+
+        .progress-container { position: absolute; bottom: 0; left: 0; width: 100%; height: 2px; background: transparent; display: none; }
+        .progress-bar { height: 100%; background: var(--accent-primary); width: 0%; box-shadow: 0 0 10px var(--accent-primary); }
+        .view-story-active .progress-container { display: block; }
+
+        /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+           GLOBAL COMPONENTS
+        ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+        section { padding: var(--space-24) 0; position: relative; z-index: 10; }
+        .section-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: var(--space-12); }
+        .section-title { font-size: 2.5rem; color: var(--text-main); }
+        .section-subtitle { color: var(--text-muted); font-family: var(--font-body); font-size: 1rem; margin-top: 0.5rem; max-width: 600px; }
+        .link-arrow { display: flex; align-items: center; gap: 0.5rem; color: var(--accent-primary); font-size: 0.875rem; font-weight: 500; }
+        .link-arrow:hover { text-decoration: underline; }
+
+        /* Story Cards */
+        .card {
+            background: rgba(18, 18, 22, 0.7); /* Slightly transparent to let ambient bg show */
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-subtle); border-radius: 8px;
+            overflow: hidden; position: relative; display: flex; flex-direction: column;
+            transition: transform var(--transition-fast), box-shadow var(--transition-fast), background var(--transition-fast);
+            cursor: pointer;
+        }
+        .card:hover { 
+            transform: translateY(-8px); 
+            box-shadow: 0 12px 30px rgba(0,0,0,0.5), 0 0 0 1px var(--accent-primary); 
+            background: rgba(26, 26, 34, 0.85);
+        }
+        .card-img-wrap { position: relative; overflow: hidden; aspect-ratio: 3/4; }
+        .card-img-wrap.wide { aspect-ratio: 16/9; }
+        .card img { width: 100%; height: 100%; transition: transform 0.8s var(--ease-out); }
+        .card:hover img { transform: scale(1.05); }
+        .card-badge { position: absolute; top: 1rem; left: 1rem; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.75rem; font-weight: 500; border: 1px solid var(--border-subtle); z-index: 2; }
+        .card-content { padding: var(--space-4); flex-grow: 1; display: flex; flex-direction: column; }
+        .card-meta { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 0.5px; }
+        .card-title { font-size: 1.25rem; margin-bottom: 0.5rem; font-family: var(--font-display); }
+        .card-desc { font-size: 0.875rem; color: var(--text-muted); line-height: 1.5; margin-bottom: var(--space-4); flex-grow: 1; }
+        .card-footer { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-subtle); padding-top: var(--space-4); margin-top: auto; }
+        .author-info { display: flex; align-items: center; gap: 0.5rem; font-size: 0.875rem; }
+        .author-avatar { width: 24px; height: 24px; border-radius: 50%; }
+
+        /* Reveal Animations */
+        .reveal { opacity: 0; transform: translateY(30px); transition: opacity var(--transition-slow), transform var(--transition-slow); }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+
+        /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+           VIEW: HOME
+        ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+        .hero { min-height: 100vh; display: flex; align-items: center; position: relative; padding-top: 80px; }
+        .hero-bg { position: absolute; inset: 0; z-index: -1; }
+        .hero-bg img { width: 100%; height: 100%; object-fit: cover; opacity: 0.3; mix-blend-mode: luminosity; }
+        .hero-bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, transparent, var(--bg) 95%), radial-gradient(circle at center, transparent, var(--bg) 80%); }
+        .hero-content { max-width: 800px; }
+        .hero-title { font-size: clamp(3rem, 6vw, 5.5rem); margin-bottom: var(--space-6); line-height: 1.1; letter-spacing: -1px; text-shadow: 0 4px 20px rgba(0,0,0,0.8); }
+        .hero-title span { color: var(--accent-primary); font-style: italic; }
+        .hero-desc { font-size: 1.25rem; color: var(--text-muted); margin-bottom: var(--space-8); max-width: 600px; text-shadow: 0 2px 10px rgba(0,0,0,0.8); }
+        .hero-actions { display: flex; gap: var(--space-4); }
+
+        /* Bento Featured */
+        .bento-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-4); }
+        .bento-hero { grid-column: span 2; grid-row: span 2; }
+        .bento-hero .card-img-wrap { height: 100%; aspect-ratio: auto; }
+        .bento-hero .card-content { position: absolute; bottom: 0; width: 100%; background: linear-gradient(to top, rgba(0,0,0,0.9), transparent); padding: var(--space-8); }
+        .bento-hero .card-title { font-size: 2rem; color: #fff; }
+        @media (max-width: 1024px) { .bento-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 600px) { .bento-grid { grid-template-columns: 1fr; } .bento-hero { grid-column: span 1; grid-row: span 1; } }
+
+        /* Categories */
+        .category-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-4); }
+        .cat-card { position: relative; height: 150px; border-radius: 8px; overflow: hidden; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border-subtle); cursor: pointer; background: rgba(0,0,0,0.5); backdrop-filter: blur(5px); }
+        .cat-card img { position: absolute; inset: 0; opacity: 0.3; transition: transform var(--transition-fast), opacity var(--transition-fast); }
+        .cat-card:hover img { transform: scale(1.1); opacity: 0.5; }
+        .cat-content { position: relative; z-index: 1; text-align: center; }
+        .cat-title { font-family: var(--font-display); font-size: 1.5rem; margin-bottom: 0.25rem; }
+        .cat-count { font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+
+        /* Search Panel */
+        .search-panel { background: rgba(26, 26, 34, 0.6); backdrop-filter: blur(12px); padding: var(--space-8); border-radius: 12px; border: 1px solid var(--border-subtle); display: flex; gap: var(--space-4); flex-wrap: wrap; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+        .search-input { flex-grow: 1; min-width: 300px; background: rgba(18, 18, 22, 0.8); border: 1px solid var(--border-subtle); padding: 1rem 1.5rem; border-radius: 4px; color: var(--text-main); font-size: 1rem; }
+        .search-input:focus { outline: 1px solid var(--accent-primary); }
+        .filter-select { background: rgba(18, 18, 22, 0.8); border: 1px solid var(--border-subtle); padding: 1rem; border-radius: 4px; color: var(--text-main); min-width: 150px; cursor: pointer; }
+
+        /* Stats & Newsletter */
+        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-8); border-top: 1px solid var(--border-subtle); border-bottom: 1px solid var(--border-subtle); padding: var(--space-12) 0; text-align: center; background: rgba(0,0,0,0.2); backdrop-filter: blur(5px); border-radius: 12px; }
+        .stat-num { font-family: var(--font-display); font-size: 3.5rem; color: var(--accent-primary); margin-bottom: 0.5rem; text-shadow: 0 0 20px var(--accent-glow); }
+        .stat-label { font-size: 0.875rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+
+        .newsletter-section { background: linear-gradient(135deg, rgba(37, 99, 235, 0.1), rgba(13, 148, 136, 0.1)); backdrop-filter: blur(10px); text-align: center; border-radius: 16px; padding: var(--space-16) var(--space-4); border: 1px solid var(--accent-primary); position: relative; overflow: hidden; box-shadow: 0 0 40px rgba(37, 99, 235, 0.1); }
+        .newsletter-form { display: flex; gap: var(--space-2); justify-content: center; max-width: 500px; margin: var(--space-8) auto 0; }
+        .newsletter-form input { flex-grow: 1; padding: 1rem; border-radius: 4px; border: 1px solid var(--border-subtle); background: rgba(0,0,0,0.6); color: #fff; }
+
+        /* Footer */
+        footer { background: rgba(18, 18, 22, 0.8); backdrop-filter: blur(10px); padding: var(--space-16) 0 var(--space-8); border-top: 1px solid var(--border-subtle); position: relative; z-index: 10; }
+        .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: var(--space-8); margin-bottom: var(--space-12); }
+        .footer-col h4 { font-family: var(--font-body); font-size: 1rem; margin-bottom: var(--space-4); color: var(--text-main); }
+        .footer-col ul { display: flex; flex-direction: column; gap: 0.75rem; }
+        .footer-col a { color: var(--text-muted); font-size: 0.875rem; transition: color var(--transition-fast); }
+        .footer-col a:hover { color: var(--accent-primary); }
+        .footer-bottom { border-top: 1px solid var(--border-subtle); padding-top: var(--space-8); display: flex; justify-content: space-between; color: var(--text-muted); font-size: 0.875rem; }
+
+        /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+           VIEW: EXPLORE (Listing)
+        ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+        #view-explore { padding-top: 120px; min-height: 100vh; }
+        .explore-layout { display: grid; grid-template-columns: 250px 1fr; gap: var(--space-8); }
+        .sidebar-filters { background: rgba(18, 18, 22, 0.6); backdrop-filter: blur(10px); padding: var(--space-6); border-radius: 8px; border: 1px solid var(--border-subtle); height: fit-content; }
+        .sidebar-filters h3 { margin-bottom: var(--space-4); font-size: 1.25rem; }
+        .filter-group { margin-bottom: var(--space-6); }
+        .filter-group h4 { font-size: 0.875rem; color: var(--text-muted); margin-bottom: var(--space-2); text-transform: uppercase; letter-spacing: 1px; }
+        .filter-label { display: flex; align-items: center; gap: 0.5rem; font-size: 0.875rem; color: var(--text-main); margin-bottom: 0.5rem; cursor: pointer; }
+        .filter-label input { accent-color: var(--accent-primary); }
+
+        .explore-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-6); background: rgba(0,0,0,0.3); padding: var(--space-4); border-radius: 8px; backdrop-filter: blur(5px); }
+        .breadcrumbs { font-size: 0.875rem; color: var(--text-muted); }
+        .breadcrumbs span { color: var(--text-main); }
+        .story-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--space-6); }
+        
+        .pagination { display: flex; justify-content: center; gap: var(--space-2); margin-top: var(--space-12); }
+        .page-btn { padding: 0.5rem 1rem; border: 1px solid var(--border-subtle); border-radius: 4px; background: rgba(18, 18, 22, 0.8); transition: all var(--transition-fast); }
+        .page-btn.active, .page-btn:hover { background: var(--accent-primary); border-color: var(--accent-primary); color: #fff; }
+
+        @media (max-width: 768px) { .explore-layout { grid-template-columns: 1fr; } }
+
+        /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+           VIEW: STORY (Reader)
+        ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+        #view-story { padding-top: 80px; min-height: 100vh; position: relative; }
+        /* A dark overlay specifically for reading view to hide the bright ambient bg slightly */
+        .reader-backdrop { position: absolute; inset: 0; background: rgba(10, 10, 12, 0.85); z-index: 0; pointer-events: none; backdrop-filter: blur(10px); }
+        
+        .story-hero { height: 60vh; position: relative; display: flex; align-items: flex-end; padding-bottom: var(--space-12); z-index: 1; }
+        .story-hero-bg { position: absolute; inset: 0; z-index: 0; }
+        .story-hero-bg img { width: 100%; height: 100%; object-fit: cover; opacity: 0.4; }
+        .story-hero-bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, transparent, rgba(10,10,12,0.95) 100%); }
+        .story-header-content { position: relative; z-index: 1; max-width: 800px; margin: 0 auto; text-align: center; }
+        .story-tags { display: flex; gap: var(--space-2); justify-content: center; margin-bottom: var(--space-4); }
+        .story-tag { background: rgba(255,255,255,0.1); backdrop-filter: blur(4px); padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.75rem; }
+        .story-title { font-size: clamp(2.5rem, 5vw, 4.5rem); margin-bottom: var(--space-6); }
+        
+        .story-body { position: relative; z-index: 1; max-width: 70ch; margin: 0 auto; padding: var(--space-12) var(--space-6); font-size: 1.125rem; line-height: 1.8; color: #e2e8f0; }
+        .story-body p { margin-bottom: var(--space-6); }
+        .story-body p::first-letter { font-family: var(--font-display); font-size: 3.5rem; float: left; line-height: 1; padding-right: 0.5rem; color: var(--accent-primary); text-shadow: 0 0 10px var(--accent-glow); }
+        
+        .story-author-box { position: relative; z-index: 1; max-width: 70ch; margin: var(--space-12) auto; padding: var(--space-8); background: rgba(26, 26, 34, 0.6); backdrop-filter: blur(10px); border: 1px solid var(--border-subtle); border-radius: 12px; display: flex; gap: var(--space-6); align-items: center; }
+        .story-author-box img { width: 80px; height: 80px; border-radius: 50%; }
+
+    </style>
+</head>
+<body>
+
+    <div class="ambient-bg">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+    <canvas id="live-canvas"></canvas>
+
+    <div class="custom-cursor" id="cursor"></div>
+
+    <header id="main-header">
+        <div class="container nav-inner">
+            <a onclick="navigateTo('home')" class="logo interactive">
+                <i data-lucide="library"></i> Aetheria
+            </a>
+            <nav class="nav-links">
+                <a onclick="navigateTo('home')" class="interactive">Home</a>
+                <a onclick="navigateTo('explore')" class="interactive">Explore</a>
+                <a onclick="navigateTo('explore')" class="interactive">Categories</a>
+                <a onclick="navigateTo('explore')" class="interactive">Trending</a>
+            </nav>
+            <div class="nav-actions">
+                <button class="btn-ghost interactive" aria-label="Search" onclick="navigateTo('explore')"><i data-lucide="search" width="20"></i></button>
+                <button class="btn-primary interactive" onclick="navigateTo('explore')">Start Reading</button>
+            </div>
+        </div>
+        <div class="progress-container"><div class="progress-bar" id="reading-progress"></div></div>
+    </header>
+
+    <main id="app">
+
+        <div id="view-home" class="view active">
+            
+            <section class="hero">
+                <div class="hero-bg">
+                    <img src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?q=80&w=2560&auto=format&fit=crop" alt="Fantasy Library Landscape">
+                </div>
+                <div class="container hero-content reveal">
+                    <h1 class="hero-title">A universe of <br><span>100,000+</span> stories.</h1>
+                    <p class="hero-desc">Immerse yourself in a limitless digital library. Discover curated tales, epic sagas, and midnight reads crafted by thousands of authors worldwide.</p>
+                    <div class="hero-actions">
+                        <button class="btn-primary interactive" onclick="navigateTo('explore')">Explore Library</button>
+                        <button class="btn-ghost interactive" onclick="navigateTo('explore')">Browse Categories <i data-lucide="arrow-right" style="display:inline; width:16px; vertical-align:middle;"></i></button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="container reveal">
+                <div class="search-panel interactive">
+                    <input type="text" class="search-input interactive" placeholder="Search by title, author, or keyword...">
+                    <select class="filter-select interactive">
+                        <option>All Genres</option>
+                        <option>Sci-Fi</option>
+                        <option>Fantasy</option>
+                        <option>Mystery</option>
+                    </select>
+                    <select class="filter-select interactive">
+                        <option>Any length</option>
+                        <option>&lt; 10 mins</option>
+                        <option>10 - 30 mins</option>
+                        <option>Novel</option>
+                    </select>
+                    <button class="btn-primary interactive" onclick="navigateTo('explore')">Search</button>
+                </div>
+            </section>
+
+            <section class="container">
+                <div class="section-header reveal">
+                    <div>
+                        <h2 class="section-title">Editor's Picks</h2>
+                        <p class="section-subtitle">The most captivating stories selected by our curators this week.</p>
+                    </div>
+                    <a onclick="navigateTo('explore')" class="link-arrow interactive">View all <i data-lucide="arrow-right" width="16"></i></a>
+                </div>
+                
+                <div class="bento-grid reveal">
+                    <div class="card bento-hero interactive" onclick="navigateTo('story')">
+                        <div class="card-badge">Science Fiction</div>
+                        <div class="card-img-wrap">
+                            <img src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=1200&auto=format&fit=crop" alt="Neon Skyline">
+                        </div>
+                        <div class="card-content">
+                            <div class="card-meta"><span>12 min read</span> <span>98K Views</span></div>
+                            <h3 class="card-title">Echoes of the Neon Skyline</h3>
+                            <p class="card-desc">In a city where memories can be extracted and sold, a rogue detective finds a flash drive containing her own deleted past...</p>
+                            <div class="card-footer">
+                                <div class="author-info"><img src="https://i.pravatar.cc/100?img=33" class="author-avatar" alt="Author"> Elena Rostova</div>
+                                <button class="btn-ghost" aria-label="Bookmark"><i data-lucide="bookmark" width="18"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card interactive" onclick="navigateTo('story')">
+                        <div class="card-badge">Dark Fantasy</div>
+                        <div class="card-img-wrap"><img src="https://images.unsplash.com/photo-1605806616949-1e87b487cb2a?q=80&w=600&auto=format&fit=crop" alt="Forest"></div>
+                        <div class="card-content">
+                            <h3 class="card-title">The Obsidian Crown</h3>
+                            <div class="card-footer" style="margin-top:1rem; padding-top:1rem;">
+                                <div class="author-info"><img src="https://i.pravatar.cc/100?img=11" class="author-avatar" alt="Author"> J.D. Vance</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card interactive" onclick="navigateTo('story')">
+                        <div class="card-badge">Mystery</div>
+                        <div class="card-img-wrap"><img src="https://images.unsplash.com/photo-1505322022379-7c3353ee6291?q=80&w=600&auto=format&fit=crop" alt="Lantern"></div>
+                        <div class="card-content">
+                            <h3 class="card-title">Midnight at the Grand</h3>
+                            <div class="card-footer" style="margin-top:1rem; padding-top:1rem;">
+                                <div class="author-info"><img src="https://i.pravatar.cc/100?img=44" class="author-avatar" alt="Author"> Sarah Lin</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="container">
+                <div class="section-header reveal">
+                    <h2 class="section-title">Explore by Genre</h2>
+                </div>
+                <div class="category-grid reveal">
+                    <div class="cat-card interactive" onclick="navigateTo('explore')">
+                        <img src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?q=80&w=400&auto=format&fit=crop" alt="Fantasy">
+                        <div class="cat-content">
+                            <h3 class="cat-title">Fantasy</h3><span class="cat-count">24,512 Stories</span>
+                        </div>
+                    </div>
+                    <div class="cat-card interactive" onclick="navigateTo('explore')">
+                        <img src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=400&auto=format&fit=crop" alt="Sci-Fi">
+                        <div class="cat-content">
+                            <h3 class="cat-title">Sci-Fi</h3><span class="cat-count">18,204 Stories</span>
+                        </div>
+                    </div>
+                    <div class="cat-card interactive" onclick="navigateTo('explore')">
+                        <img src="https://images.unsplash.com/photo-1519074069444-1ba4fff66d16?q=80&w=400&auto=format&fit=crop" alt="Romance">
+                        <div class="cat-content">
+                            <h3 class="cat-title">Romance</h3><span class="cat-count">31,099 Stories</span>
+                        </div>
+                    </div>
+                    <div class="cat-card interactive" onclick="navigateTo('explore')">
+                        <img src="https://images.unsplash.com/photo-1505322022379-7c3353ee6291?q=80&w=400&auto=format&fit=crop" alt="Mystery">
+                        <div class="cat-content">
+                            <h3 class="cat-title">Mystery</h3><span class="cat-count">12,840 Stories</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="container reveal">
+                <div class="stats-grid">
+                    <div>
+                        <div class="stat-num counter" data-target="104250">0</div>
+                        <div class="stat-label">Stories Published</div>
+                    </div>
+                    <div>
+                        <div class="stat-num counter" data-target="8500">0</div>
+                        <div class="stat-label">Active Authors</div>
+                    </div>
+                    <div>
+                        <div class="stat-num counter" data-target="42">0</div>
+                        <div class="stat-label">Languages</div>
+                    </div>
+                    <div>
+                        <div class="stat-num counter" data-target="2">0</div>
+                        <div class="stat-label">Million Readers</div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="container reveal">
+                <div class="newsletter-section">
+                    <h2 class="section-title">Join the Reading Revolution</h2>
+                    <p class="section-subtitle" style="margin: 0 auto;">Get personalized story recommendations delivered to your inbox every week.</p>
+                    <form class="newsletter-form" onsubmit="event.preventDefault();">
+                        <input type="email" placeholder="Enter your email address" class="interactive" required>
+                        <button type="submit" class="btn-primary interactive">Subscribe</button>
+                    </form>
+                </div>
+            </section>
+
+        </div>
+
+        <div id="view-explore" class="view">
+            <div class="container explore-layout">
+                
+                <aside class="sidebar-filters reveal">
+                    <h3>Filter Stories</h3>
+                    
+                    <div class="filter-group">
+                        <h4>Genre</h4>
+                        <label class="filter-label interactive"><input type="checkbox" checked> All Genres</label>
+                        <label class="filter-label interactive"><input type="checkbox"> Fantasy</label>
+                        <label class="filter-label interactive"><input type="checkbox"> Sci-Fi</label>
+                        <label class="filter-label interactive"><input type="checkbox"> Horror</label>
+                        <label class="filter-label interactive"><input type="checkbox"> Mystery</label>
+                    </div>
+
+                    <div class="filter-group">
+                        <h4>Reading Time</h4>
+                        <label class="filter-label interactive"><input type="radio" name="time" checked> Any Length</label>
+                        <label class="filter-label interactive"><input type="radio" name="time"> Short (&lt; 15 min)</label>
+                        <label class="filter-label interactive"><input type="radio" name="time"> Medium (15-45 min)</label>
+                        <label class="filter-label interactive"><input type="radio" name="time"> Novel</label>
+                    </div>
+                </aside>
+
+                <main>
+                    <div class="explore-header reveal">
+                        <div class="breadcrumbs">Home / <span>Explore</span></div>
+                        <select class="filter-select interactive">
+                            <option>Sort: Trending</option>
+                            <option>Sort: Newest</option>
+                            <option>Sort: Most Read</option>
+                        </select>
+                    </div>
+
+                    <div class="story-grid reveal">
+                        <div class="card interactive" onclick="navigateTo('story')">
+                            <div class="card-badge">Sci-Fi</div>
+                            <div class="card-img-wrap wide"><img src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=600&auto=format&fit=crop" alt="Cover"></div>
+                            <div class="card-content">
+                                <h3 class="card-title">Echoes of Neon</h3>
+                                <p class="card-desc">A rogue detective finds a flash drive containing her own deleted past...</p>
+                                <div class="card-footer"><div class="author-info"><img src="https://i.pravatar.cc/100?img=33" class="author-avatar"> E. Rostova</div></div>
+                            </div>
+                        </div>
+                        <div class="card interactive" onclick="navigateTo('story')">
+                            <div class="card-badge">Fantasy</div>
+                            <div class="card-img-wrap wide"><img src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?q=80&w=600&auto=format&fit=crop" alt="Cover"></div>
+                            <div class="card-content">
+                                <h3 class="card-title">The World Tree</h3>
+                                <p class="card-desc">When the leaves turn black, the ancient pact must be renewed.</p>
+                                <div class="card-footer"><div class="author-info"><img src="https://i.pravatar.cc/100?img=12" class="author-avatar"> M. Vance</div></div>
+                            </div>
+                        </div>
+                        <div class="card interactive" onclick="navigateTo('story')">
+                            <div class="card-badge">Horror</div>
+                            <div class="card-img-wrap wide"><img src="https://images.unsplash.com/photo-1505322022379-7c3353ee6291?q=80&w=600&auto=format&fit=crop" alt="Cover"></div>
+                            <div class="card-content">
+                                <h3 class="card-title">Whispers in the Walls</h3>
+                                <p class="card-desc">The old manor has stood empty for decades. Until tonight.</p>
+                                <div class="card-footer"><div class="author-info"><img src="https://i.pravatar.cc/100?img=5" class="author-avatar"> S. King</div></div>
+                            </div>
+                        </div>
+                        <div class="card interactive" onclick="navigateTo('story')">
+                            <div class="card-badge">Cyberpunk</div>
+                            <div class="card-img-wrap wide"><img src="https://images.unsplash.com/photo-1605806616949-1e87b487cb2a?q=80&w=600&auto=format&fit=crop" alt="Cover"></div>
+                            <div class="card-content">
+                                <h3 class="card-title">Glitch City</h3>
+                                <p class="card-desc">Hacking the mainframe was easy. Escaping the digital hounds isn't.</p>
+                                <div class="card-footer"><div class="author-info"><img src="https://i.pravatar.cc/100?img=8" class="author-avatar"> T. Reese</div></div>
+                            </div>
+                        </div>
+                        <div class="card interactive" onclick="navigateTo('story')">
+                            <div class="card-badge">Romance</div>
+                            <div class="card-img-wrap wide"><img src="https://images.unsplash.com/photo-1519074069444-1ba4fff66d16?q=80&w=600&auto=format&fit=crop" alt="Cover"></div>
+                            <div class="card-content">
+                                <h3 class="card-title">Autumn Leaves</h3>
+                                <p class="card-desc">Two strangers meet on a train headed nowhere.</p>
+                                <div class="card-footer"><div class="author-info"><img src="https://i.pravatar.cc/100?img=1" class="author-avatar"> J. Austen</div></div>
+                            </div>
+                        </div>
+                        <div class="card interactive" onclick="navigateTo('story')">
+                            <div class="card-badge">Thriller</div>
+                            <div class="card-img-wrap wide"><img src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=600&auto=format&fit=crop" alt="Cover"></div>
+                            <div class="card-content">
+                                <h3 class="card-title">The Countdown</h3>
+                                <p class="card-desc">60 seconds to defuse the device. 59... 58...</p>
+                                <div class="card-footer"><div class="author-info"><img src="https://i.pravatar.cc/100?img=9" class="author-avatar"> L. Child</div></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pagination reveal">
+                        <button class="page-btn interactive"><i data-lucide="chevron-left" width="16"></i></button>
+                        <button class="page-btn active interactive">1</button>
+                        <button class="page-btn interactive">2</button>
+                        <button class="page-btn interactive">3</button>
+                        <button class="page-btn interactive">...</button>
+                        <button class="page-btn interactive">312</button>
+                        <button class="page-btn interactive"><i data-lucide="chevron-right" width="16"></i></button>
+                    </div>
+                </main>
+            </div>
+        </div>
+
+        <div id="view-story" class="view">
+            <div class="reader-backdrop"></div>
+            <div class="story-hero">
+                <div class="story-hero-bg">
+                    <img src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=2560&auto=format&fit=crop" alt="Story Cover">
+                </div>
+                <div class="container story-header-content reveal">
+                    <div class="story-tags">
+                        <span class="story-tag">Science Fiction</span>
+                        <span class="story-tag">Cyberpunk</span>
+                        <span class="story-tag">12 Min Read</span>
+                    </div>
+                    <h1 class="story-title">Echoes of the Neon Skyline</h1>
+                    <div class="author-info" style="justify-content: center; color: var(--text-muted); font-size: 1rem;">
+                        <img src="https://i.pravatar.cc/100?img=33" class="author-avatar" style="width: 32px; height: 32px;" alt="Author">
+                        Written by Elena Rostova • Published Oct 24, 2024
+                    </div>
+                </div>
+            </div>
+
+            <article class="story-body reveal">
+                <p>The rain in Sector 4 didn't just fall; it glowed. Bioluminescent algae mixed with the industrial runoff, turning the puddles into swirling galaxies of sickly green and toxic violet. I pulled up the collar of my synthetic trench coat, though it did little against the biting damp of the lower levels.</p>
+                <p>They called this place the 'Under-sky'. It was a fitting name. Above us, miles of layered architecture—highways, commercial hubs, elite arcologies—blocked out the actual sky, replacing it with a ceiling of perpetual neon and concrete.</p>
+                <p>I was looking for a contact named Silas. The encrypted message I'd received said he had a drive. Not just any drive, but a cortical extraction. A raw memory, uncut and illegal as hell. But that wasn't why I was risking my neck in the damp underbelly of the city. The message claimed the memory on the drive was *mine*.</p>
+                <p>I hadn't forgotten anything, or so I thought. But in an age where neuro-mods and selective amnesia treatments are sold over the counter like aspirin, 'knowing' your own mind is a luxury few can guarantee. The neon signs flickered ahead, reflecting in the visor of my helmet as I stepped into the dimly lit alleyway. It was time to find out what I had paid someone to make me forget.</p>
+            </article>
+
+            <div class="story-author-box reveal">
+                <img src="https://i.pravatar.cc/100?img=33" alt="Elena Rostova">
+                <div>
+                    <h3 style="margin-bottom: 0.5rem;">Elena Rostova</h3>
+                    <p style="color: var(--text-muted); font-size: 0.875rem;">Hugo-nominated author of speculative fiction. Elena writes stories about the intersection of humanity and technology, usually set against the backdrop of rain-slicked neon cities.</p>
+                    <button class="btn-ghost interactive" style="margin-top: 0.5rem; padding: 0.25rem 0; color: var(--accent-primary);">Follow Author</button>
+                </div>
+            </div>
+            
+            <section class="container" style="border-top: 1px solid var(--border-subtle); padding-top: var(--space-12);">
+                <h3 style="margin-bottom: var(--space-6);">More like this</h3>
+                <div class="bento-grid">
+                    <div class="card interactive" onclick="navigateTo('story')">
+                        <div class="card-badge">Cyberpunk</div>
+                        <div class="card-img-wrap wide"><img src="https://images.unsplash.com/photo-1605806616949-1e87b487cb2a?q=80&w=600&auto=format&fit=crop" alt="Cover"></div>
+                        <div class="card-content">
+                            <h3 class="card-title">Glitch City</h3>
+                            <div class="card-footer"><div class="author-info"><img src="https://i.pravatar.cc/100?img=8" class="author-avatar"> T. Reese</div></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+
+    </main>
+
+    <footer>
+        <div class="container footer-grid">
+            <div class="footer-col">
+                <div class="logo"><i data-lucide="library"></i> Aetheria</div>
+                <p style="color: var(--text-muted); font-size: 0.875rem; margin-top: 1rem; max-width: 250px;">A premium storytelling platform holding over 100,000+ worlds waiting to be explored.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Discover</h4>
+                <ul>
+                    <li><a class="interactive" onclick="navigateTo('explore')">All Stories</a></li>
+                    <li><a class="interactive" onclick="navigateTo('explore')">Collections</a></li>
+                    <li><a class="interactive" onclick="navigateTo('explore')">Trending</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Genres</h4>
+                <ul>
+                    <li><a class="interactive" onclick="navigateTo('explore')">Fantasy & Magic</a></li>
+                    <li><a class="interactive" onclick="navigateTo('explore')">Sci-Fi & Cyberpunk</a></li>
+                    <li><a class="interactive" onclick="navigateTo('explore')">Mystery & Thriller</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Platform</h4>
+                <ul>
+                    <li><a class="interactive">About Us</a></li>
+                    <li><a class="interactive">Submit Story</a></li>
+                    <li><a class="interactive">Terms & Privacy</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="container footer-bottom">
+            <span>&copy; 2024 Aetheria Library. All rights reserved.</span>
+            <span style="display: flex; gap: 1rem;">
+                <a class="interactive"><i data-lucide="twitter" width="20"></i></a>
+                <a class="interactive"><i data-lucide="instagram" width="20"></i></a>
+            </span>
+        </div>
+    </footer>
+
+    <script>
+        // Initialize Icons
+        lucide.createIcons();
+
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        //  LIVE CANVAS PARTICLES (Stardust)
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        const canvas = document.getElementById('live-canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+        let particles = [];
+
+        function initParticles() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+            particles = [];
+            // Create 60 floating particles
+            for (let i = 0; i < 60; i++) {
+                particles.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    r: Math.random() * 1.5 + 0.5, // Tiny radius for stardust
+                    dx: (Math.random() - 0.5) * 0.4, // Slow movement X
+                    dy: (Math.random() - 0.5) * 0.4, // Slow movement Y
+                    opacity: Math.random() * 0.5 + 0.1 // Random faint opacity
+                });
+            }
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, width, height);
+            ctx.fillStyle = 'rgba(255, 255, 255, 1)';
+            
+            particles.forEach(p => {
+                ctx.globalAlpha = p.opacity;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Move particle
+                p.x += p.dx;
+                p.y += p.dy;
+                
+                // Wrap around edges
+                if (p.x < 0) p.x = width;
+                if (p.x > width) p.x = 0;
+                if (p.y < 0) p.y = height;
+                if (p.y > height) p.y = 0;
+            });
+            requestAnimationFrame(animateParticles);
+        }
+
+        window.addEventListener('resize', initParticles);
+        initParticles();
+        animateParticles();
+
+
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        //  CUSTOM CURSOR LOGIC
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        const cursor = document.getElementById('cursor');
+
+        if (window.matchMedia("(pointer: fine)").matches) {
+            document.addEventListener('mousemove', (e) => {
+                // Adjust position to center of cursor
+                cursor.style.transform = `translate(calc(${e.clientX}px - 50%), calc(${e.clientY}px - 50%))`;
+            });
+
+            // Re-apply hover listeners dynamically
+            function bindCursorHover() {
+                document.querySelectorAll('.interactive, button, a, .card').forEach(el => {
+                    el.addEventListener('mouseenter', () => cursor.classList.add('hover'));
+                    el.addEventListener('mouseleave', () => cursor.classList.remove('hover'));
+                });
+            }
+            bindCursorHover();
+        }
+
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        //  SPA NAVIGATION LOGIC
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        function navigateTo(viewId) {
+            // Hide all views
+            document.querySelectorAll('.view').forEach(view => {
+                view.classList.remove('active');
+            });
+            // Show target view
+            document.getElementById('view-' + viewId).classList.add('active');
+            
+            // Toggle body class for view-specific styles
+            document.body.className = `view-${viewId}-active`;
+
+            // Reset scroll position
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            
+            // Re-trigger reveal animations
+            document.querySelectorAll('.reveal').forEach(el => el.classList.remove('active'));
+            setTimeout(handleScrollReveal, 100);
+        }
+
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        //  SCROLL REVEAL & HEADER STATE
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        const header = document.getElementById('main-header');
+        
+        function handleScrollReveal() {
+            const reveals = document.querySelectorAll('.view.active .reveal');
+            reveals.forEach(reveal => {
+                const windowHeight = window.innerHeight;
+                const elementTop = reveal.getBoundingClientRect().top;
+                if (elementTop < windowHeight - 100) {
+                    reveal.classList.add('active');
+                }
+            });
+
+            // Sticky Header background
+            if (window.scrollY > 50) {
+                header.style.background = 'rgba(18, 18, 22, 0.9)';
+                header.style.borderBottom = '1px solid rgba(255,255,255,0.1)';
+            } else {
+                header.style.background = 'rgba(7, 7, 9, 0.6)';
+                header.style.borderBottom = '1px solid rgba(255,255,255,0.05)';
+            }
+        }
+        window.addEventListener('scroll', handleScrollReveal);
+        
+        // Reading Progress Bar Logic
+        window.addEventListener('scroll', () => {
+            if(document.body.classList.contains('view-story-active')) {
+                const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+                const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+                const scrolled = (winScroll / height) * 100;
+                document.getElementById('reading-progress').style.width = scrolled + '%';
+            }
+        });
+
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        //  NUMBER COUNTER ANIMATION
+        // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+        const counters = document.querySelectorAll('.counter');
+        const speed = 200;
+
+        const observer = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const counter = entry.target;
+                    const target = +counter.getAttribute('data-target');
+                    
+                    const updateCount = () => {
+                        const count = +counter.innerText.replace(/,/g, '');
+                        const inc = target / speed;
+                        if (count < target) {
+                            counter.innerText = Math.ceil(count + inc).toLocaleString();
+                            setTimeout(updateCount, 10);
+                        } else {
+                            counter.innerText = target.toLocaleString() + (target > 100 ? "+" : "");
+                        }
+                    };
+                    updateCount();
+                    observer.unobserve(counter);
+                }
+            });
+        }, { threshold: 0.5 });
+
+        counters.forEach(counter => observer.observe(counter));
+
+        // Init
+        setTimeout(handleScrollReveal, 100);
+        document.body.className = 'view-home-active';
+    </script>
+</body>
+</html>
